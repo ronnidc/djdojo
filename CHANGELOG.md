@@ -4,6 +4,10 @@ All notable changes to djdojo are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- When tracks fail with `Requested format is not available`, `djdojo` says at the end that yt-dlp is probably out of date and to run `brew update && brew upgrade`, and with a login it shows the command that downloads without it.
+
 ## [1.5.0] - 2026-11-19
 
 ### Added

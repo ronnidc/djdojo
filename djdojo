@@ -915,6 +915,10 @@ failed=${failed:-0}
 # gets a different answer
 refused=$(grep -c 'ERROR:.*HTTP Error 403' "$errlog" || true)
 refused=${refused:-0}
+# The site handed out no format yt-dlp could use, which is how an outdated yt-dlp shows when the
+# site has changed, with a login before without. The same command again gets the same answer.
+formatless=$(grep -c 'ERROR:.*Requested format is not available' "$errlog" || true)
+formatless=${formatless:-0}
 # Age-restricted tracks, as links to open in the browser: YouTube only hands them to a login whose
 # age it has confirmed, and the browser is where it asks. The error names the video's ID.
 restricted=()
@@ -968,6 +972,15 @@ if (( refused > 0 )); then
   esac
   msg warn "$hint"
 fi
+if (( formatless > 0 )); then
+  hint="$site_name gave no audio format for $formatless of the failed tracks (Requested format is not available), which usually means yt-dlp is out of date. Run \"brew update && brew upgrade\" and try the same command again"
+  case $login in
+    none) hint+="." ;;
+    file) hint+=", or leave out the cookies file and with it the $extras." ;;
+    *) hint+=", or download without login and without $extras: $rerun nologin" ;;
+  esac
+  msg warn "$hint"
+fi
 if (( ${#restricted[@]} > 0 )); then
   if (( ${#restricted[@]} == 1 )); then
     msg warn "1 of the failed tracks is age-restricted on YouTube:"
@@ -991,7 +1004,7 @@ if (( ${#restricted[@]} > 0 )); then
   esac
   msg note "$hint"
 fi
-if (( failed > refused + ${#restricted[@]} )); then
+if (( failed > refused + formatless + ${#restricted[@]} )); then
   msg note "Run the same command again to retry the failed tracks. Tracks that are removed or blocked on $site_name cannot be downloaded."
 fi
 if (( failed > 0 )) && [[ $view == calm ]]; then

@@ -187,7 +187,8 @@ show with `verbose` and in `~/.config/djdojo/last-run.log`.
 
 Failed tracks are counted at the end. Run the same command again to retry them, the downloaded
 ones are skipped. When YouTube refuses tracks with `HTTP Error 403`, `djdojo` says so and shows the
-command that downloads without login. Without YouTube Premium the audio is the same either way.
+command that downloads without login. It does the same for `Requested format is not available`,
+which usually means yt-dlp is out of date. Without YouTube Premium the audio is the same either way.
 
 YouTube only hands an age-restricted track to a login whose age it has confirmed. `djdojo` lists
 those tracks at the end as links. Without login, run the command with the browser's name:
