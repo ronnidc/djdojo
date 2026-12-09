@@ -4,6 +4,8 @@ All notable changes to djdojo are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
 ### Added
 
 - When tracks fail with `Requested format is not available`, `djdojo` says at the end that yt-dlp is probably out of date and to run `brew update && brew upgrade`, and with a login it shows the command that downloads without it.
@@ -101,7 +103,8 @@ All notable changes to djdojo are documented here. The format follows [Keep a Ch
 - A playlist or a video can be given as its bare ID instead of the full link, including the IDs YouTube Music shows with a VL prefix.
 - Reports playlist name, track count, format, audio stream and folder before the download, and the number of downloaded, already present and failed tracks after.
 
-[Unreleased]: https://github.com/ronnidc/djdojo/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/ronnidc/djdojo/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ronnidc/djdojo/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ronnidc/djdojo/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ronnidc/djdojo/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/ronnidc/djdojo/compare/v1.3.0...v1.3.1
