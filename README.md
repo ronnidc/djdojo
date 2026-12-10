@@ -124,18 +124,21 @@ shows in the "Audio" line. The line is for the first track, and a track that has
 gets the best one it has. `djdojo` uses your login only towards YouTube and SoundCloud. Cookies
 are not sent anywhere else.
 
-A browser can hold several profiles, each with its own login, for example a private one and one
-for school. `djdojo` looks through all of them. When more than one is logged in, it looks up the
-first track with each and uses the first one that gets Premium audio, and the line about the
-download names the profile. To settle it yourself, put the profile's folder after the browser
-name: `djdojo PLxxxxxxxx "chrome:Profile 1"`, or `login=chrome:Profile 1` in the config. Chrome
-shows the folder as the last part of "Profile Path" on the page `chrome://version`.
+A browser can hold several profiles, each with its own login, for example a private one and one for
+school. `djdojo` looks through all of them. When more than one is logged in, it looks up the first
+track with each and uses the first one that gets Premium audio, and the line about the download
+names the profile. When the first track has no Premium stream for any of them, which a video that a
+channel uploaded itself never has, it looks at the first five tracks instead. To settle it yourself,
+put the profile's folder after the browser name: `djdojo PLxxxxxxxx "chrome:Profile 1"`, or
+`login=chrome:Profile 1` in the config. Chrome shows the folder as the last part of "Profile Path"
+on the page `chrome://version`.
 
-When no login gets Premium audio for the first track, `djdojo` downloads the YouTube playlist
-without login, if it can be opened that way, and says so at the start and at the end. The audio is
-the same, and logged-in downloads are the ones YouTube refuses first. To use the login anyway, name
-the browser: `djdojo PLxxxxxxxx chrome`, or `login=chrome` in the config. A playlist that needs a
-login keeps it, and with several logins that can open it, `djdojo` asks which one to use.
+When no login gets Premium audio for any of the first five tracks, `djdojo` downloads the YouTube
+playlist without login, if it can be opened that way, and says so at the start and at the end. The
+audio is the same, and logged-in downloads are the ones YouTube refuses first. To use the login
+anyway, name the browser: `djdojo PLxxxxxxxx chrome`, or `login=chrome` in the config. A playlist
+that needs a login keeps it, and with several logins that can open it, `djdojo` asks which one to
+use.
 
 macOS blocks other programs from reading browser data, so Terminal needs **Full Disk Access**:
 System Settings > Privacy & Security > Full Disk Access, add Terminal, quit Terminal with Cmd+Q and

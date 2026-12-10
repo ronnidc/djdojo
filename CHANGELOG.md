@@ -4,6 +4,10 @@ All notable changes to djdojo are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- When the first track of a YouTube playlist gets no Premium audio with a login, `djdojo` looks at the first five tracks before it leaves the login out or asks which profile to use. A video that a channel uploaded itself has no Premium stream for anyone, and one of those as track 1 made the whole playlist download without login. The "Audio" line now says that it is about the first track, and when the login is kept for a later one.
+
 ## [1.6.0] - 2026-12-09
 
 ### Added

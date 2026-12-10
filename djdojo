@@ -418,25 +418,33 @@ ytdlp=(yt-dlp --ignore-config --config-locations "$conf" --paths "$dest" "${form
 # Look up before starting: the playlist's name and count, the audio stream yt-dlp picks (256k
 # means the Premium or Go+ login works) and the folder, computed from djdojo.conf's own template.
 # The first track that can be downloaded is used, so a removed track 1 does not hide the rest.
+# With $depth above 1 that many of the first five tracks are looked up, one line each, which is
+# how a login is tried on more than the first track. Everything shown comes from the first line.
 # djdojo is for one playlist at a time, so only the first URL is shown and counted.
 # Usage: lookup [yt-dlp options ...]
 # Leaves the answer in $info, empty when the playlist cannot be opened.
 info=
 announced=no
+depth=1
 lookup() {
   if [[ $announced == no ]]; then
     msg step "Looking up on $site_name ..."
     announced=yes
   fi
-  info=$("${ytdlp[@]}" "${args[@]}" "$@" --playlist-items 1:5 --max-downloads 1 --no-warnings \
+  info=$("${ytdlp[@]}" "${args[@]}" "$@" --playlist-items 1:5 --max-downloads "$depth" --no-warnings \
     --print $'%(playlist_title)s\t%(playlist_count)s\t%(title)s\t%(acodec)s\t%(abr).0f\t%(format_id)s\t%(ext)s\t%(filename)s' 2>/dev/null) || true
 }
 
-# Whether a lookup shows what a login is for: Premium or Go+ audio, or the uploader's own file
+# Whether a lookup shows what a login is for, in any of its tracks: Premium or Go+ audio, or the
+# uploader's own file
 top_audio() {
   local abr format_id
-  IFS=$'\t' read -r _ _ _ _ abr format_id _ <<< "$1" || true
-  [[ ${format_id:-} == download ]] || { [[ ${abr:-} =~ ^[0-9]+$ ]] && (( abr >= 200 )); }
+  while IFS=$'\t' read -r _ _ _ _ abr format_id _; do
+    if [[ ${format_id:-} == download ]] || { [[ ${abr:-} =~ ^[0-9]+$ ]] && (( abr >= 200 )); }; then
+      return 0
+    fi
+  done <<< "$1"
+  return 1
 }
 
 # "chrome:Profile 1" as it is shown: Chrome, profile "Profile 1"
@@ -450,7 +458,10 @@ login_name() {
 
 # One login out of those find_login found, or none at all. The first track is looked up with each
 # login, and the first that gets what a login is for wins.
-# When none does and the search was djdojo's own, YouTube is asked without login. If that opens
+# When none does on YouTube, the first five tracks are looked up with each login that can open
+# the playlist: a video that a channel uploaded itself has no Premium audio for anyone, and one
+# of those as track 1 must not cost the rest of the playlist its Premium audio.
+# When none does then either and the search was djdojo's own, YouTube is asked without login. If that opens
 # the playlist, the login is left out: it adds nothing to the audio, and logged-in downloads are
 # the ones YouTube refuses first. A browser that was named keeps its login, which is the way to
 # insist on it, and so does SoundCloud, where a login gets the uploader's file track by track,
@@ -460,7 +471,7 @@ login_name() {
 # Usage: choose_login own|named, with find_login's lines in $found
 # Sets $login, $login_label and $info, and $dropped and $keep_login when the login is left out.
 choose_login() {
-  local specs=() labels=() infos=() usable=() spec label i pick='' answer=''
+  local specs=() labels=() infos=() usable=() spec label i pick='' answer='' looked='the first track'
   while IFS=$'\t' read -r spec label; do
     specs+=("$spec")
     labels+=("$label")
@@ -480,14 +491,35 @@ choose_login() {
       usable+=("$i")
     fi
   done
+  # Not for a single track, which has no other tracks, and not for the one login of a browser that
+  # was named, which is used whatever it gets
+  if [[ -z $pick && $site == youtube ]] && { [[ $1 == own ]] || (( ${#specs[@]} > 1 )); }; then
+    for i in ${usable[@]+"${usable[@]}"}; do
+      if [[ ${infos[$i]%%$'\t'*} == NA ]]; then
+        continue
+      fi
+      if [[ $depth == 1 ]]; then
+        msg step "No $extras for the first track, looking at the next ones ..."
+        depth=5
+        looked='the first tracks'
+      fi
+      lookup --cookies-from-browser "${specs[$i]}"
+      if top_audio "$info"; then
+        infos[i]=$info
+        pick=$i
+        break
+      fi
+    done
+    depth=1
+  fi
   if [[ -z $pick ]]; then
     if [[ $1 == own && $site == youtube ]]; then
       lookup --no-cookies-from-browser
       if [[ -n $info ]]; then
         if (( ${#specs[@]} > 1 )); then
-          dropped="none of the ${#specs[@]} logins gets $extras for the first track"
+          dropped="none of the ${#specs[@]} logins gets $extras for $looked"
         else
-          dropped="the login from ${labels[0]} gets no $extras for the first track"
+          dropped="the login from ${labels[0]} gets no $extras for $looked"
         fi
         keep_login="$rerun ${specs[0]%%:*}"
         login=none
@@ -496,7 +528,7 @@ choose_login() {
     fi
     pick=${usable[0]:-0}
     if (( ${#specs[@]} > 1 && ${#usable[@]} != 1 )) && [[ -t 0 ]]; then
-      msg warn "None of them gets $extras for the first track:"
+      msg warn "None of them gets $extras for $looked:"
       for i in "${!specs[@]}"; do
         echo "  $((i + 1))) ${labels[$i]}" >&2
       done
@@ -638,8 +670,13 @@ if [[ -n ${file:-} ]]; then
     msg note "Audio: $acodec"
   elif [[ $abr -ge 200 ]]; then
     msg ok "Audio: $acodec ${abr}k, $premium quality"
-  else
+  elif [[ $ptitle == NA ]]; then
     msg note "Audio: $acodec ${abr}k, not $premium quality"
+  elif top_audio "$info"; then
+    # The login was kept for a later track, see choose_login
+    msg ok "Audio: $acodec ${abr}k for the first track, $premium quality for later ones"
+  else
+    msg note "Audio: $acodec ${abr}k for the first track, not $premium quality"
   fi
   choose_folder
   msg note "The playlist goes into \"$(pretty "$dir")\""

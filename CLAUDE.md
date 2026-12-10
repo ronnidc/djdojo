@@ -90,7 +90,11 @@ need it, FLAC only on newer models, FAT32 sticks. One bash script (`djdojo`) and
   every track with `HTTP Error 403` while `nologin` works (yt-dlp 2026.10.26, yt-dlp issue #17989:
   YouTube's PO token experiment on `web_embedded`). The pre-flight lookup does not see it, since
   the 403 comes on the audio request, not on the extraction. That is why `djdojo` leaves a
-  login out when it gets no Premium audio for the first track.
+  login out when it gets no Premium audio for any of the first five tracks.
+- Premium's 256k audio only exists for what YouTube counts as its music catalogue. A video that a
+  channel uploaded itself, a label's own upload included, tops out at Opus 251 for everyone, so
+  the first track alone does not show whether a login has Premium. `choose_login` therefore looks
+  up the first five tracks (`depth=5`) when the first one gets none.
 - An age-restricted track fails without login with `Sign in to confirm your age. This video may be
   inappropriate for some users.`, except the few YouTube lets `web_embedded` play (`HtVdAasjOgU`
   works, `Tq92D6wQ1mg` fails, yt-dlp 2026.10.26). With a login whose age YouTube has not verified,
