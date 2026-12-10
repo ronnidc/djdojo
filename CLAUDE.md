@@ -47,11 +47,27 @@ need it, FLAC only on newer models, FAT32 sticks. One bash script (`djdojo`) and
 - `djdojo` is for one playlist per run: the pre-flight lookup and the final count use the first URL,
   and its site (`site`, youtube or soundcloud) picks the login search and the wording.
 
+## Commits
+
+Commits look the same whether they are made on the Mac or in a cloud session.
+
+- The author and committer are the repository's owner, never `Claude`. A cloud container has its
+  own git identity, so before the first commit there, take the owner's from the history, with
+  `git log --format='%an <%ae>' | grep -v '^Claude ' | head -1`, and set `user.name` and
+  `user.email` in the repo. A cloud clone has no tags, so a tag cannot be the reference.
+- No `Co-Authored-By` line, no `Claude-Session` line and no other trailer. This overrides the
+  attribution a session adds by default.
+- Subjects are Conventional Commits in lower case, as in `git log`: `feat:`, `fix:`, `docs:`, and
+  `chore(release): X.Y.Z` for a release. A body only when the subject cannot carry it.
+- Commits up to v1.6.0 that say otherwise stay as they are: the tap's sha256 is of the tag's
+  tarball, so released history is never rewritten.
+
 ## Release
 
 1. Move the `[Unreleased]` entries in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`, add the link
    reference at the bottom, and set `version=X.Y.Z` in `djdojo`. Commit.
-2. Tag and push by hand: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+2. Tag and push by hand: `git tag vX.Y.Z && git push origin main vX.Y.Z`. A cloud session can push
+   branches but not tags, so there the tag is made on the Mac, in the Terminal app.
 3. `release.yml` checks tag, version and changelog, creates the GitHub release and commits the new
    URL and sha256 to the tap with the `TAP_GITHUB_TOKEN` secret. Nothing else to do.
 
