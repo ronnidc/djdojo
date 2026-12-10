@@ -55,8 +55,9 @@ Commits look the same whether they are made on the Mac or in a cloud session.
   own git identity, so before the first commit there, take the owner's from the history, with
   `git log --format='%an <%ae>' | grep -v '^Claude ' | head -1`, and set `user.name` and
   `user.email` in the repo. A cloud clone has no tags, so a tag cannot be the reference.
-- No `Co-Authored-By` line, no `Claude-Session` line and no other trailer. This overrides the
-  attribution a session adds by default.
+- No `Co-Authored-By` line, no `Claude-Session` line and no other trailer. `.claude/settings.json`
+  switches them off (`attribution`), and it is the one file under `.claude/` that is checked in,
+  so a cloud session gets it too. The rest of `.claude/` stays ignored.
 - Subjects are Conventional Commits in lower case, as in `git log`: `feat:`, `fix:`, `docs:`, and
   `chore(release): X.Y.Z` for a release. A body only when the subject cannot carry it.
 - Commits up to v1.6.0 that say otherwise stay as they are: the tap's sha256 is of the tag's
